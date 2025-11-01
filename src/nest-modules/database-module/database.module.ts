@@ -18,6 +18,13 @@ import {
 } from '../../core/video/infra/db/sequelize/video.model';
 import { ImageMediaModel } from '../../core/video/infra/db/sequelize/image-media.model';
 import { AudioVideoMediaModel } from '../../core/video/infra/db/sequelize/audio-video-media.model';
+import { UserModel } from '../../core/account/infra/db/sequelize/user.model';
+import { EmailVerificationTokenModel } from '../../core/account/infra/db/sequelize/email-verification-token.model';
+import { PasswordResetTokenModel } from '../../core/account/infra/db/sequelize/password-reset-token.model';
+import {
+  AccountRepositoriesProviders,
+  AccountRepositoryTokens,
+} from './providers/account-repositories.providers';
 
 const models = [
   CategoryModel,
@@ -30,6 +37,9 @@ const models = [
   VideoGenreModel,
   ImageMediaModel,
   AudioVideoMediaModel,
+  UserModel,
+  EmailVerificationTokenModel,
+  PasswordResetTokenModel,
 ];
 
 @Global()
@@ -81,7 +91,8 @@ const models = [
       useExisting: UnitOfWorkSequelize,
       scope: Scope.REQUEST,
     },
+    ...AccountRepositoriesProviders,
   ],
-  exports: ['UnitOfWork'],
+  exports: ['UnitOfWork', ...Object.values(AccountRepositoryTokens)],
 })
 export class DatabaseModule {}

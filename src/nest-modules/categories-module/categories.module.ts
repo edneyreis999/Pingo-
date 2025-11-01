@@ -3,9 +3,10 @@ import { CategoriesController } from './categories.controller';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { CategoryModel } from '../../core/category/infra/db/sequelize/category.model';
 import { CATEGORY_PROVIDERS } from './categories.providers';
+import { AuthModule } from '../auth-module/auth.module';
 
 @Module({
-  imports: [SequelizeModule.forFeature([CategoryModel])],
+  imports: [SequelizeModule.forFeature([CategoryModel]), AuthModule],
   controllers: [CategoriesController],
   providers: [
     ...Object.values(CATEGORY_PROVIDERS.REPOSITORIES),

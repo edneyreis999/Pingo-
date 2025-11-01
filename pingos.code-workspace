@@ -8,6 +8,9 @@
 		},
 		{
 			"path": "../../coreto/zord-project"
+		},
+		{
+			"path": "../pingos-frontend"
 		}
 	],
 	"settings": {}

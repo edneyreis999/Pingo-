@@ -1,4 +1,4 @@
-import { Global, Module, Scope } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleCloudStorage } from '../../core/shared/infra/storage/google-cloud.storage';
 import { Storage as GoogleCloudStorageSdk } from '@google-cloud/storage';

@@ -2,6 +2,7 @@ import {
   ArgumentsHost,
   Catch,
   ExceptionFilter,
+  Optional,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { NotFoundError } from '../../../core/shared/domain/errors/not-found.error';
@@ -19,7 +20,7 @@ export class RabbitmqConsumeErrorFilter implements ExceptionFilter {
     UnprocessableEntityException,
   ];
 
-  constructor(private amqpConnection: AmqpConnection) {}
+  constructor(@Optional() private amqpConnection?: AmqpConnection) {}
 
   async catch(exception: Error, host: ArgumentsHost) {
     if (host.getType<'rmq'>() !== 'rmq') {
@@ -61,6 +62,9 @@ export class RabbitmqConsumeErrorFilter implements ExceptionFilter {
   }
 
   private async retry(message: ConsumeMessage) {
+    if (!this.amqpConnection) {
+      return;
+    }
     const messageHeaders = message.properties.headers;
     const retryHeader = RabbitmqConsumeErrorFilter.RETRY_COUNT_HEADER;
     messageHeaders[retryHeader] = messageHeaders[retryHeader]

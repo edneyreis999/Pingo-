@@ -1,26 +1,22 @@
-import { Global, Module } from '@nestjs/common';
-import { AuthService } from './auth.service';
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller';
 import { AuthGuard } from './auth.guard';
-import { ConfigService } from '@nestjs/config';
+import { AuthProviders } from './providers/auth.providers';
 
-@Global()
 @Module({
   imports: [
-    // JwtModule.register({
-    //   //global: true
-    //   secret: '123456',
-    //   signOptions: { expiresIn: '60s' },
-    // }),
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => {
         return {
-          privateKey: configService.get('JWT_PRIVATE_KEY'),
-          publicKey: configService.get('JWT_PUBLIC_KEY'),
+          secret: configService.get<string>('JWT_SECRET'),
           signOptions: {
-            algorithm: 'RS256',
-          } as any,
+            expiresIn: configService.get<number>('JWT_ACCESS_EXPIRES_IN', 900),
+            algorithm: 'HS256',
+            issuer: configService.get<string>('JWT_ISSUER', 'pingos'),
+            audience: configService.get<string>('JWT_AUDIENCE', 'pingos-api'),
+          },
         };
       },
       inject: [ConfigService],
@@ -28,6 +24,7 @@ import { ConfigService } from '@nestjs/config';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard],
+  providers: [AuthGuard, ...AuthProviders],
+  exports: [JwtModule, AuthGuard, ...AuthProviders],
 })
 export class AuthModule {}

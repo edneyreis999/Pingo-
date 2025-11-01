@@ -1,20 +1,25 @@
 import {
   CanActivate,
   ExecutionContext,
+  Inject,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
-import { Observable } from 'rxjs';
+import { JwtTokenManager } from '../../core/account/application/gateways/jwt-token-manager.gateway';
+import { AuthProviderTokens } from './providers/auth.providers';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private jwtService: JwtService) {}
+  private readonly logger = new Logger(AuthGuard.name);
 
-  canActivate(
-    context: ExecutionContext,
-  ): boolean | Promise<boolean> | Observable<boolean> {
+  constructor(
+    @Inject(AuthProviderTokens.JWT_MANAGER)
+    private readonly jwtManager: JwtTokenManager,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     if (context.getType() !== 'http') {
       return true;
     }
@@ -25,10 +30,15 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     try {
-      const payload = this.jwtService.verify(token);
+      const payload = await this.jwtManager.verifyAccessToken(token);
       request['user'] = payload;
       return true;
     } catch (e) {
+      this.logger.warn({
+        message: 'auth.guard.unauthorized',
+        reason: e instanceof Error ? e.message : e,
+        path: request.url,
+      });
       throw new UnauthorizedException();
     }
   }

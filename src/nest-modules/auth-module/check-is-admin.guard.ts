@@ -7,7 +7,12 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { Observable } from 'rxjs';
-import { PayloadUser } from './user-model';
+
+type PayloadUser = {
+  realm_access?: {
+    roles?: string[];
+  };
+};
 
 @Injectable()
 export class CheckIsAdminGuard implements CanActivate {
